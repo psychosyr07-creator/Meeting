@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mera Letter</title>
+<meta name="claude:search" content="An animated, scene-by-scene romantic love letter in Hinglish that plays like a short video, with floating hearts, soft fades and a tap-to-replay button.">
+<style>
+  :root {
+    --ink: #1a0f1f;
+    --plum: #2e1834;
+    --rose: #f0a9b4;
+    --blush: #f7d9dc;
+    --cream: #fbf1ea;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 110%, var(--plum) 0%, var(--ink) 70%);
+    color: var(--cream);
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .scene {
+    position: absolute;
+    max-width: 30ch;
+    text-align: center;
+    font-size: clamp(1.35rem, 4.2vw, 2.1rem);
+    line-height: 1.5;
+    font-weight: 400;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 1.4s ease, transform 1.8s ease, filter 1.4s ease;
+    filter: blur(6px);
+  }
+  .scene.on {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  .scene.off {
+    opacity: 0;
+    transform: translateY(-10px);
+    filter: blur(4px);
+  }
+  .scene.final {
+    font-size: clamp(1.6rem, 5.5vw, 2.6rem);
+    color: var(--blush);
+    font-style: italic;
+  }
+  .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .heart {
+    position: absolute;
+    bottom: -40px;
+    color: var(--rose);
+    opacity: 0;
+    animation: rise linear forwards;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    15%  { opacity: .75; }
+    100% { transform: translateY(-110vh) translateX(var(--drift)) rotate(25deg); opacity: 0; }
+  }
+  .progress {
+    position: fixed; left: 0; bottom: 0; height: 2px; width: 0;
+    background: var(--rose);
+    transition: width .3s linear;
+  }
+  .replay {
+    position: fixed;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    background: transparent;
+    border: 1px solid rgba(247, 217, 220, .45);
+    color: var(--blush);
+    font: inherit;
+    font-size: 1rem;
+    padding: .55rem 1.3rem;
+    border-radius: 999px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .8s ease;
+  }
+  .replay.show { opacity: 1; }
+  .replay:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+  .hint {
+    position: fixed; top: calc(1rem + env(safe-area-inset-top, 0px)); width: 100%;
+    text-align: center; font-size: .9rem; opacity: .5; letter-spacing: .04em;
+    transition: opacity 1s ease;
+  }
+  .char {
+    position: fixed;
+    bottom: 0;
+    height: min(46vh, 380px);
+    width: auto;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2s ease;
+    animation: bob 4s ease-in-out infinite;
+  }
+  .char.girl { left: clamp(4px, 3vw, 28px); }
+  .char.boy { right: clamp(4px, 3vw, 28px); animation-delay: -2s; }
+  .char.show { opacity: 1; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .char { animation: none; }
+    .scene, .scene.on, .scene.off { transition-duration: .01s; filter: none; transform: none; }
+    .heart { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts" aria-hidden="true"></div>
+
+<svg class="char girl" id="girl" viewBox="0 0 200 300" aria-hidden="true">
+  <path d="M58 110 Q52 40 100 30 Q150 40 142 110 L146 175 Q100 190 54 175 Z" fill="#3a2140"/>
+  <path d="M70 165 Q100 150 130 165 L152 300 L48 300 Z" fill="#f0a9b4"/>
+  <rect x="90" y="150" width="20" height="22" fill="#f6cdb8"/>
+  <ellipse cx="100" cy="112" rx="40" ry="46" fill="#fde3d3"/>
+  <path d="M58 104 Q60 52 100 52 Q140 52 142 104 Q128 80 100 84 Q78 82 58 104 Z" fill="#3a2140"/>
+  <ellipse cx="85" cy="116" rx="6.5" ry="8.5" fill="#2e1834"/>
+  <ellipse cx="115" cy="116" rx="6.5" ry="8.5" fill="#2e1834"/>
+  <circle cx="87" cy="113" r="2.4" fill="#fff"/>
+  <circle cx="117" cy="113" r="2.4" fill="#fff"/>
+  <ellipse cx="78" cy="132" rx="7" ry="4" fill="#f59ca8" opacity=".55"/>
+  <ellipse cx="122" cy="132" rx="7" ry="4" fill="#f59ca8" opacity=".55"/>
+  <path d="M95 134 Q100 139 105 134" stroke="#b5566a" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
+
+<svg class="char boy" id="boy" viewBox="0 0 200 300" aria-hidden="true">
+  <path d="M60 90 L56 52 L76 70 L88 44 L100 66 L114 44 L124 70 L144 52 L140 90 Z" fill="#2b2540"/>
+  <path d="M62 170 Q100 152 138 170 L150 300 L50 300 Z" fill="#8fa8d6"/>
+  <rect x="90" y="150" width="20" height="22" fill="#f6cdb8"/>
+  <ellipse cx="100" cy="112" rx="40" ry="46" fill="#fde3d3"/>
+  <path d="M60 100 Q62 66 100 62 Q138 66 140 100 Q120 84 100 88 Q80 86 60 100 Z" fill="#2b2540"/>
+  <ellipse cx="85" cy="116" rx="6.5" ry="8.5" fill="#2e1834"/>
+  <ellipse cx="115" cy="116" rx="6.5" ry="8.5" fill="#2e1834"/>
+  <circle cx="87" cy="113" r="2.4" fill="#fff"/>
+  <circle cx="117" cy="113" r="2.4" fill="#fff"/>
+  <ellipse cx="80" cy="132" rx="6" ry="3.5" fill="#f59ca8" opacity=".4"/>
+  <ellipse cx="120" cy="132" rx="6" ry="3.5" fill="#f59ca8" opacity=".4"/>
+  <path d="M94 136 Q100 140 106 136" stroke="#b5566a" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="Next line">
+  <div class="hint" id="hint">tap karke aage badhein</div>
+</div>
+<div class="progress" id="progress"></div>
+<button class="replay" id="replay">Phir se dekho</button>
+
+<script>
+  const lines = [
+    "Pata hai, mujhe samajh nahi aa raha ki ye letter kahan se shuru karun, kyunki aapke liye mere dil mein itni saari feelings hain.",
+    "Kitni baar imagine kiya hai maine is moment ko. Jab pehli baar aapko apne saamne dekhunga, to kaisa feel hoga.",
+    "Aapki aankhon mein dekhna, aapki smile ko saamne se dekhna, aapki awaaz ko paas se sunna.",
+    "I don't know how I'll react when I see you for the first time. Shayad main kuch bol hi na paaun.",
+    "Mujhe aapse koi perfect relationship nahi chahiye. Bas ek aisa rishta, jahan hum apni khushiyan, dukh aur chhoti-chhoti problems share kar sakein.",
+    "Jab aap khush ho, to main aapki khushi ka hissa banun. Jab aap udaas ho, to aapka sukoon banun.",
+    "I may not be the perfect person, but I promise I'll keep trying to become a better person for you.",
+    "Mere liye aapki beauty sirf aapke face mein nahi hai. Aapki baaton mein hai, aapki care mein hai, aur video call par muh banane ki aapki aadat mein bhi.",
+    "Main nahi jaanta future mein humare liye kya likha hai, lekin itna zaroor jaanta hun ki main aapke saath ek beautiful future banane ki koshish mein hun.",
+    "I love you, not just for today, not just for this meeting, but for all the beautiful tomorrows I wish to spend with you.",
+    "Aap jab se mile ho, bahut kuch badal gaya hai meri life mein. Main pehle se zyada khush hun.",
+    "Aap ke saath zindagi bhar ke liye. Aur main hamesha aapka hi rahunga.",
+    "I love you soooo much, jaanu. 💋"
+  ];
+  const finalIndex = lines.length - 1;
+  const HOLD = 4800;       // ms each line stays on screen
+  const stage = document.getElementById('stage');
+  const progress = document.getElementById('progress');
+  const replayBtn = document.getElementById('replay');
+  const hint = document.getElementById('hint');
+  const heartsBox = document.querySelector('.hearts');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let current = -1;
+  let timer = null;
+  let heartTimer = null;
+  let scenes = [];
+
+  lines.forEach((text, i) => {
+    const el = document.createElement('p');
+    el.className = 'scene' + (i === finalIndex ? ' final' : '');
+    el.textContent = text;
+    el.setAttribute('aria-hidden', 'true');
+    stage.appendChild(el);
+    scenes.push(el);
+  });
+
+  function showLine(i) {
+    scenes.forEach((s, idx) => {
+      if (idx === i) { s.classList.remove('off'); s.classList.add('on'); }
+      else if (s.classList.contains('on')) { s.classList.remove('on'); s.classList.add('off'); }
+    });
+    current = i;
+    progress.style.width = ((i + 1) / lines.length * 100) + '%';
+    if (i === finalIndex) {
+      clearTimeout(timer);
+      replayBtn.classList.add('show');
+      burstHearts(18);
+    } else {
+      timer = setTimeout(() => showLine(i + 1), HOLD);
+    }
+  }
+
+  function start() {
+    clearTimeout(timer);
+    replayBtn.classList.remove('show');
+    hint.style.opacity = .5;
+    scenes.forEach(s => { s.classList.remove('on', 'off'); });
+    progress.style.width = '0%';
+    setTimeout(() => showLine(0), 300);
+    document.getElementById('girl').classList.add('show');
+    document.getElementById('boy').classList.add('show');
+    if (!reduced) startHearts();
+  }
+
+  function burstHearts(n) {
+    for (let k = 0; k < n; k++) spawnHeart(k * 90);
+  }
+
+  function spawnHeart(delay = 0) {
+    setTimeout(() => {
+      const h = document.createElement('span');
+      h.className = 'heart';
+      h.textContent = ['♥', '❤', '♡'][Math.floor(Math.random() * 3)];
+      h.style.left = (Math.random() * 100) + '%';
+      h.style.fontSize = (14 + Math.random() * 22) + 'px';
+      h.style.setProperty('--drift', ((Math.random() - 0.5) * 120) + 'px');
+      const dur = 7 + Math.random() * 6;
+      h.style.animationDuration = dur + 's';
+      heartsBox.appendChild(h);
+      setTimeout(() => h.remove(), dur * 1000);
+    }, delay);
+  }
+
+  function startHearts() {
+    clearInterval(heartTimer);
+    heartTimer = setInterval(() => spawnHeart(), 650);
+  }
+
+  stage.addEventListener('click', () => {
+    if (current < 0) return;
+    if (current >= finalIndex) return;
+    clearTimeout(timer);
+    hint.style.opacity = 0;
+    showLine(current + 1);
+  });
+  stage.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stage.click(); }
+  });
+
+  replayBtn.addEventListener('click', () => {
+    current = -1;
+    start();
+  });
+
+  start();
+</script>
+</body>
+</html>
